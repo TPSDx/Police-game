@@ -21,7 +21,7 @@ jobs:
           lfs: true
       - name: Prepare Android export environment
         run: |
-          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config/godot"
           SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
           touch "$SETTINGS"
           grep -q 'export/android/java_sdk_path' "$SETTINGS" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$SETTINGS"
