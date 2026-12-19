@@ -1,0 +1,44 @@
+name: Build Police Life Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'policelife3d/**'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build-apk:
+    name: Export Android APK (Godot 4.3)
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Prepare Android export environment
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          SETTINGS="$HOME/.config/godot/editor_settings-4.3.tres"
+          touch "$SETTINGS"
+          grep -q 'export/android/java_sdk_path' "$SETTINGS" || echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$SETTINGS"
+          grep -q 'export/android/android_sdk_path' "$SETTINGS" || echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> "$SETTINGS"
+      - name: Import and validate project
+        working-directory: policelife3d
+        run: godot --headless --editor --path . --quit
+      - name: Build debug APK
+        working-directory: policelife3d
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/PoliceLife.apk
+          test -s build/PoliceLife.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Police-Life-Android-APK
+          path: policelife3d/build/PoliceLife.apk
+          if-no-files-found: error
+          retention-days: 14
